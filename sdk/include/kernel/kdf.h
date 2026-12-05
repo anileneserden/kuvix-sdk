@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#define KDF_MAGIC 0x46444B4B 
+#define KDF_MAGIC 0x46444B4B
 
 // Sürücüye teslim edilecek canlı kernel servisleri
 typedef struct {
@@ -24,6 +24,14 @@ typedef struct {
     int (*control)(const char* command, void* arg, uint32_t arg_size);
 } KDF_Operations;
 
+// RTC ve özel sürücüler için genişletilebilir operasyon yapıları
+typedef struct {
+    int (*read)(void* buffer, uint32_t size);
+    int (*write)(const void* buffer, uint32_t size);
+    int (*control)(const char* command, void* arg, uint32_t arg_size);
+    int (*read_datetime)(void* out);
+} RTC_KDF_Operations;
+
 typedef struct {
     uint32_t magic;           // 4
     uint32_t driver_version;  // 4
@@ -41,24 +49,6 @@ typedef struct {
     KDF_Operations ops;
     uint8_t active;
 } KDF_DriverInstance;
-
-static inline int strcmp(const char* s1, const char* s2) {
-    while (*s1 && (*s1 == *s2)) {
-        s1++;
-        s2++;
-    }
-    return *(const unsigned char*)s1 - *(const unsigned char*)s2;
-}
-
-static int strequal(const char* s1, const char* s2) {
-    if (!s1 || !s2) return 0;
-    while (*s1 && *s2) {
-        if (*s1 != *s2) return 0;
-        s1++;
-        s2++;
-    }
-    return (*s1 == *s2);
-}
 
 // Dışarıya sunulan çekirdek fonksiyonları
 int kdf_load_driver(const char* path);
