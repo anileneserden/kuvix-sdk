@@ -11,16 +11,10 @@ extern "C" {
 
 #pragma pack(push, 1)
 
-// Fare Durumu Yapısı
-typedef struct {
-    int x;
-    int y;
-    uint8_t left_button;
-    uint8_t right_button;
-    uint8_t middle_button;
-} de_mouse_state_t;
+typedef void* (*de_get_driver_fn_t)(const char* driver_name, const char* function_name);
 
-// Çekirdek ile DE Uygulaması Arasındaki API Yapısı
+typedef int (*de_get_value_fn_t)(const char* driver_name, const char* key, void* out_val, uint32_t out_size);
+
 typedef struct {
     int screen_width;
     int screen_height;
@@ -34,13 +28,12 @@ typedef struct {
     void (*clear_screen)(uint32_t color);
     void (*update_display)(void);
 
-    // Girdi ve Sistem İşlevleri
-    void (*get_mouse)(de_mouse_state_t* state);
-    char (*get_key)(void);
-    void (*get_time)(char* buffer);
+    // Sistem ve Log İşlevleri
     void (*log)(const char* msg);
 
-    // KBI Dosya Çizim Fonksiyonu
+    de_get_driver_fn_t getDriverFunction;
+    de_get_value_fn_t     getValue;
+
     int (*render_kbi)(int x, int y, const char* filepath);
 
     int (*create_file)(const char* path, const char* content, uint32_t size);
@@ -51,13 +44,10 @@ typedef struct {
     int (*get_file_count)(const char* path);
     int (*get_file_name_at)(const char* path, int index, char* dest_name, int max_len);
 
-    // Uygulama Çalıştırma Fonksiyonu
     int (*exec)(const char* path);
 
-    // Dinamik Pencere Oluşturma İşlevi (ID Döner)
     int (*create_window)(int x, int y, int w, int h);
 
-    // String Formatlama İşlevi (ksprintf'e yönlendirilmiştir)
     int (*ksprintf)(char* str, unsigned long size, const char* format, ...);
 
     size_t (*strlen)(const char* str);
