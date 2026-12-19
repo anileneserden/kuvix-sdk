@@ -1,10 +1,16 @@
 #ifndef KVX_SHELL_API_H
 #define KVX_SHELL_API_H
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
-typedef struct {
+#define KVX_SHELL_ABI_VERSION 1U
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct shell_api {
     uint32_t abi_version;
     const char* user;
     const char* hostname;
@@ -20,6 +26,10 @@ typedef struct {
     void (*exit_shell)(int code);
 } shell_api_t;
 
-#define KVX_SHELL_ABI_VERSION 1U
+typedef void (*shell_entry_t)(shell_api_t* api);
 
+#ifdef __cplusplus
+}
 #endif
+
+#endif /* KVX_SHELL_API_H */
