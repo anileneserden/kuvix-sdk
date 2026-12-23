@@ -66,6 +66,10 @@ typedef struct {
     char* (*strrchr)(const char* s, int c);
 
     void (*exit_de)(void);
+
+    // Sürücü fonksiyon ve kontrol erişimi (ABI uyumu için sonda)
+    void* (*getDriverFunction)(const char* driver_name, const char* function_name);
+    int (*get_driver_value)(const char* driver_name, const char* key, char* out_buf, size_t max_size);
 } DE_API;
 
 #pragma pack(pop)

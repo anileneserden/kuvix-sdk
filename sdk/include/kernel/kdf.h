@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#define KDF_MAGIC 0x46444B4B
+#define KDF_MAGIC 0x46444B4Bu
 
 // Sürücüye teslim edilecek canlı kernel servisleri
 typedef struct {
@@ -15,6 +15,8 @@ typedef struct {
     void (*pci_write32)(uint8_t bus, uint8_t slot, uint8_t func, uint8_t offset, uint32_t value);
     void* (*dma_alloc)(uint32_t size, uint32_t align);
     void* (*getDriverFunction)(const char* driver_name, const char* function_name);
+    volatile void* (*map_mmio)(uint64_t phys_addr, uint64_t size);
+    void (*unmap_mmio)(volatile void* virt_addr, uint64_t size);
 } KernelAPI;
 
 // JENERİK SÜRÜCÜ OPERASYONLARI (Her sürücü bunu dolduracak)
@@ -26,9 +28,7 @@ typedef struct {
 
 // RTC ve özel sürücüler için genişletilebilir operasyon yapıları
 typedef struct {
-    int (*read)(void* buffer, uint32_t size);
-    int (*write)(const void* buffer, uint32_t size);
-    int (*control)(const char* command, void* arg, uint32_t arg_size);
+    KDF_Operations base;
     int (*read_datetime)(void* out);
 } RTC_KDF_Operations;
 
