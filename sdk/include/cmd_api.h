@@ -16,6 +16,7 @@ typedef struct {
     int  (*get_cwd)(char* buffer, uint32_t max_size);
     int  (*set_cwd)(const char* path);
     void (*clear)(void);
+    int  (*mkdir)(const char* path);
 } CmdAPI;
 
 #endif
